@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Filters, MainSpinner, TemplateDesignPin } from "../components";
 import { TemplatesData } from "../utils/helpers";
+import { filterTemplates as applySearch } from "../utils/search";
 import { Link } from "react-router-dom";
 import useTemplates from "../hooks/useTemplates";
 import { AnimatePresence } from "framer-motion";
@@ -18,23 +19,7 @@ const HomeTemplates = () => {
   const { data: gbl_SearchData } = useFilters();
 
   const filterTemplates = useCallback(() => {
-    if (!gbl_SearchData?.searchTerm) {
-      // If the search term is empty, set the filtered data to the entire templates array
-      setfiltererData(templates);
-    } else {
-      const filtered = templates?.filter((template) => {
-        const matchingTags = template.tags.filter((tag) =>
-          Array.from(gbl_SearchData.searchTerm).every((letter) =>
-            tag.toLowerCase().includes(letter.toLowerCase())
-          )
-        );
-
-        // Include templates that have matching tags
-        return matchingTags.length > 0;
-      });
-
-      setfiltererData(filtered);
-    }
+    setfiltererData(applySearch(templates, gbl_SearchData?.searchTerm));
   }, [templates, gbl_SearchData?.searchTerm]);
 
   useEffect(() => {
